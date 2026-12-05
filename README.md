@@ -46,3 +46,7 @@ npx expo lint
 
 - Test on a real iPhone (voice, Face ID) and build for Android
 - TestFlight / Google Play release
+
+## License
+
+MIT © 2026 YANG HAI. See [LICENSE](LICENSE).
