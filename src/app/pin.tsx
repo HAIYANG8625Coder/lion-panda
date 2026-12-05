@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { Platform } from 'react-native';
 
 import { PinPad, savePin } from '@/components/lock';
 import { useToast } from '@/components/ui';
@@ -25,7 +26,9 @@ export default function PinScreen() {
         if (pin !== first) { setFirst(null); setError(L('两次不一样，请重新设置', 'They didn’t match. Set it again.')); return; }
         await savePin(pin);
         setSetting('lockOn', true);
-        toast(L('应用锁已打开。下次打开 App 要输入密码或用面容 ID。', 'App lock is on. You’ll need the passcode or Face ID to open the app.'));
+        toast(Platform.OS === 'ios'
+          ? L('应用锁已打开。下次打开 App 要输入密码或用面容 ID。', 'App lock is on. You’ll need the passcode or Face ID to open the app.')
+          : L('应用锁已打开。下次打开 App 要输入密码或用指纹。', 'App lock is on. You’ll need the passcode or your fingerprint to open the app.'));
         router.back();
       }}
     />

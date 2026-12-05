@@ -34,7 +34,12 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.haiyang8625.lionpanda",
-      "versionCode": 1
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "output": "single",
@@ -54,7 +59,23 @@
       "expo-sqlite",
       "expo-secure-store",
       "expo-sharing",
-      "@react-native-community/datetimepicker",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "colorAccent": {
+                "light": "#D46A1F",
+                "dark": "#F08A3E"
+              },
+              "colorControlActivated": {
+                "light": "#D46A1F",
+                "dark": "#F08A3E"
+              }
+            }
+          }
+        }
+      ],
       [
         "expo-speech-recognition",
         {
@@ -71,7 +92,8 @@
         {
           "faceIDPermission": "狮熊账本 uses Face ID to unlock the app."
         }
-      ]
+      ],
+      "./plugins/with-release-signing"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,7 +1,7 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Animated, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, AppState, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackspaceIcon } from '@/components/icons';
@@ -100,6 +100,13 @@ export function LockGate() {
       setBio(types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION) ? L('面容 ID', 'Face ID') : L('指纹', 'Fingerprint'));
     })().catch(() => setBio(null));
   }, [L]);
+
+  // Android: the back button must not move the screens behind the lock.
+  useEffect(() => {
+    if (!on || !isLocked) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => sub.remove();
+  }, [on, isLocked]);
 
   const biometric = useCallback(async () => {
     const r = await LocalAuthentication.authenticateAsync({ promptMessage: L('解锁狮熊账本', 'Unlock Lion & Panda'), disableDeviceFallback: true, cancelLabel: L('用密码', 'Use passcode') });

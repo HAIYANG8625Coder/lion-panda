@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Animated, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
-  type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
+  Animated, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
+  type ScrollViewInstance, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
@@ -49,12 +49,35 @@ export function Page({ children, scroll = true }: { children: ReactNode; scroll?
 /** A pushed screen with a native header. */
 export function SubPage({ children }: { children: ReactNode }) {
   const c = useTheme();
+  const ref = useRef<ScrollViewInstance>(null);
+  const offset = useRef(0);
+  const [kb, setKb] = useState(0);
+  // Android draws edge-to-edge, so the window doesn't shrink for the keyboard (iOS adjusts insets itself).
+  // Add room below the content and scroll the focused field above the keyboard.
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKb(e.endCoordinates.height);
+      setTimeout(() => {
+        TextInput.State.currentlyFocusedInput()?.measureInWindow((_x, y, _w, h) => {
+          const over = y + h + 16 - e.endCoordinates.screenY;
+          if (over > 0) ref.current?.scrollTo({ y: offset.current + over, animated: true });
+        });
+      }, 60);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKb(0));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
   return (
     <ScrollView
+      ref={ref}
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={styles.subContent}
+      contentContainerStyle={[styles.subContent, kb ? { paddingBottom: kb + 24 } : null]}
       contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled">
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      scrollEventThrottle={32}
+      onScroll={(e) => { offset.current = e.nativeEvent.contentOffset.y; }}>
       {children}
     </ScrollView>
   );
@@ -97,7 +120,19 @@ export function Item({ label, value, right, onPress, danger, last, children }: {
 
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   const c = useTheme();
-  return <Switch value={value} onValueChange={onChange} trackColor={{ true: c.income, false: c.backgroundSelected }} accessibilityLabel={label} />;
+  if (Platform.OS === 'ios') {
+    return <Switch value={value} onValueChange={onChange} trackColor={{ true: c.income, false: c.backgroundSelected }} accessibilityLabel={label} />;
+  }
+  // Android's native Switch can fire a stray change event when `value` changes from outside
+  // (e.g. app lock turned on after the passcode screen), so draw a plain controlled toggle.
+  return (
+    <Pressable
+      onPress={() => onChange(!value)} hitSlop={8}
+      accessibilityRole="switch" accessibilityState={{ checked: value }} accessibilityLabel={label}
+      style={[styles.toggle, { backgroundColor: value ? c.income : c.backgroundSelected }]}>
+      <View style={[styles.knob, { alignSelf: value ? 'flex-end' : 'flex-start' }]} />
+    </Pressable>
+  );
 }
 
 /* ---------- controls ---------- */
@@ -313,6 +348,8 @@ export const styles = StyleSheet.create({
   group: { borderRadius: 16, overflow: 'hidden' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 50 },
   seg: { flexDirection: 'row', borderRadius: 10, padding: 3, gap: 2 },
+  toggle: { width: 50, height: 30, borderRadius: 15, padding: 3, justifyContent: 'center' },
+  knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff', elevation: 2 },
   segBtn: { flex: 1, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center' },
   chip: { flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
   btn: { borderRadius: 12, paddingVertical: 13, paddingHorizontal: 16, alignItems: 'center' },

@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/date-field';
@@ -131,7 +131,7 @@ export default function AddScreen() {
 
   return (
     <SafeAreaView style={[s.wrap, { backgroundColor: c.background }]} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <View style={s.top}>
           <Pressable onPress={() => router.back()} hitSlop={8} style={{ width: 64 }}><Txt color="textSecondary">{L('取消', 'Cancel')}</Txt></Pressable>
           <Seg style={{ flex: 1, maxWidth: 240 }} value={kind} onChange={changeKind}
