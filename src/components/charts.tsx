@@ -36,8 +36,10 @@ function niceStep(v: number) {
 /** One bar per day of the month; today's bar is solid. */
 export function DailyBars({ days, cur, today, width }: { days: number[]; cur: Currency; today: number; width: number }) {
   const c = useTheme();
-  const W = width, H = 150, pl = 40, pb = 18, pt = 8, ch = H - pb - pt, cw = W - pl - 4;
-  const step = niceStep(Math.max(...days, 0) / 3), top = step * 3, bw = cw / days.length;
+  const step = niceStep(Math.max(...days, 0) / 3), top = step * 3;
+  // Leave room for the widest axis label (about 5.6px per character at font size 9).
+  const pl = Math.max(32, Math.ceil(moneyShort(top, cur).length * 5.6) + 10);
+  const W = width, H = 150, pb = 18, pt = 8, ch = H - pb - pt, cw = W - pl - 4, bw = cw / days.length;
   const ticks = [1, 8, 15, 22, days.length];
   return (
     <View>

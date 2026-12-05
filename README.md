@@ -29,7 +29,15 @@ After the first build, `npx expo start` is enough while you change JavaScript.
 ```bash
 npx tsc --noEmit
 npx expo lint
+npm test          # logic tests: voice parser, balances, budgets, recurring items, CSV
 ```
+
+## Release
+
+- App Store listing (English + Chinese), privacy answers and review notes: `store/app-store-listing.md`
+- Screenshots for 6.9" iPhones (1320×2868): `store/screenshots/en` and `store/screenshots/zh`
+- Privacy policy: [PRIVACY.md](PRIVACY.md) · Support: [SUPPORT.md](SUPPORT.md)
+- Version `1.0.0`, build `1` (`app.json`). Raise `ios.buildNumber` for every upload.
 
 ## Layout
 

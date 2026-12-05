@@ -19,6 +19,8 @@ export type VoiceItem = {
   note: string;
   warn: string[];
   guessAcc?: boolean;
+  /** Currency said out loud ("人民币", "S$"), if any. */
+  cur?: Currency | null;
   accWarn?: string;
 };
 
@@ -249,7 +251,7 @@ export function parseSegment(seg: string, ctx: ParseCtx): VoiceItem {
     .trim();
 
   return {
-    raw: seg, kind, amount: Math.round(pick.v * 100), acc: acc.id, to: to ? to.id : null, cat,
+    raw: seg, kind, amount: Math.round(pick.v * 100), acc: acc.id, to: to ? to.id : null, cat, cur,
     date: dt.date, note: n.slice(0, 24), warn, guessAcc, accWarn,
   };
 }
@@ -276,8 +278,10 @@ export function parseVoice(text: string, ctx: ParseCtx): VoiceItem[] {
   const said = [...new Set(items.filter((x) => !x.err && x.kind !== 'transfer' && !x.guessAcc).map((x) => x.acc))];
   if (said.length === 1) {
     const kindOfSaid = items.find((y) => y.acc === said[0] && !y.guessAcc)!.kind;
+    const saidCur = ctx.accounts.find((a) => a.id === said[0])?.currency;
     items.forEach((x) => {
-      if (x.guessAcc && x.kind === kindOfSaid) {
+      // Never move a record into an account of another currency than the one spoken ("199 人民币").
+      if (x.guessAcc && x.kind === kindOfSaid && (!x.cur || x.cur === saidCur)) {
         x.acc = said[0];
         x.guessAcc = false;
         x.warn = x.warn.filter((w) => w !== x.accWarn);
