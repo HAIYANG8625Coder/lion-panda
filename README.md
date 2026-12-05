@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+# 狮熊账本 · Lion & Panda
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An offline bookkeeping app for iOS and Android, for daily spending in **SGD** and **CNY**, with a Chinese and an English UI. Everything is stored on the phone in SQLite; nothing goes online.
 
-## Get started
+Built with Expo (React Native) + TypeScript and Expo Router. The features were approved from the clickable prototype in `prototype/index.html`.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Recording:** quick add with a keypad, transfers between accounts (SGD ↔ CNY at your rate), edit and delete, recurring items (rent, subscriptions, salary)
+- **Voice entry:** say or type "午饭 12块5 信用卡, 昨天打车十八块" and check the parsed records before saving
+- **Seeing:** home summary per currency or combined, records with search and filters, monthly stats (donut, daily chart, ranking, change from last month)
+- **Planning:** budgets per currency and per category with 80% / 100% warnings, accounts with live balances, custom categories
+- **Settings and data:** 中文 / English, light / dark, app lock (passcode + Face ID), CSV export, backup and restore to a .json file
 
-2. Start the app
+## Run
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Voice entry uses native speech recognition, so it needs a development build (it does not run in Expo Go; the rest does).
 
 ```bash
-npm run reset-project
+npm install
+npx expo run:ios        # builds and opens the iOS simulator (needs Xcode)
+npx expo run:android    # needs Android Studio
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+After the first build, `npx expo start` is enough while you change JavaScript.
 
-### Other setup steps
+## Checks
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx tsc --noEmit
+npx expo lint
+```
 
-## Learn more
+## Layout
 
-To learn more about developing your project with Expo, look at the following resources:
+- `src/app/`: screens. `(tabs)/` holds Home, Records, Stats and Me; `add`, `voice` and `pin` are modals; the rest are the pages under Me.
+- `src/store/`: app state, loaded from SQLite at start and written through on every change
+- `src/db/`: SQLite schema, default accounts and categories, backup import/export
+- `src/lib/`: pure logic: money, dates, totals and budgets, recurring items, CSV, the voice parser
+- `src/components/`: shared UI, charts, app lock
+- `src/i18n/`: language choice; strings sit next to their code as `L('中文', 'English')`
+- `design/icon/`: the icon generator (see its README)
+- `prototype/`: the approved HTML prototype
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Next
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Test on a real iPhone (voice, Face ID) and build for Android
+- TestFlight / Google Play release

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "lion-panda",
+    "name": "狮熊账本",
     "slug": "lion-panda",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,19 +8,28 @@
     "scheme": "lionpanda",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.haiyang8625.lionpanda",
+      "infoPlist": {
+        "CFBundleLocalizations": [
+          "en",
+          "zh-Hans"
+        ],
+        "CFBundleDevelopmentRegion": "en"
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#17191C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.haiyang8625.lionpanda"
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -28,9 +37,31 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#17191C",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 200
+        }
+      ],
+      "expo-localization",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-sharing",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "狮熊账本 uses the microphone so you can record spending by voice.",
+          "speechRecognitionPermission": "狮熊账本 turns what you say into records, such as \"lunch 12.50\".",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "狮熊账本 uses Face ID to unlock the app."
         }
       ]
     ],
